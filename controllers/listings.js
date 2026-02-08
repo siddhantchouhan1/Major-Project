@@ -6,6 +6,16 @@ const geocodingClient=mbxGeocoding({accessToken:mapToken});
 module.exports.index = async (req, res) => {
   let filter = {};
 
+   if (req.query.search) {
+    const regex = new RegExp(req.query.search, "i");
+    filter.$or = [
+      { title: regex },
+      { location: regex },
+      { country: regex },
+      { category: regex },
+    ];
+  }
+
   if (req.query.category && req.query.category !== "all") {
     filter.category = req.query.category;
   }
