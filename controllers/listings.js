@@ -3,10 +3,18 @@ const mbxGeocoding=require("@mapbox/mapbox-sdk/services/geocoding");
 const mapToken=process.env.MAP_TOKEN;
 const geocodingClient=mbxGeocoding({accessToken:mapToken});
 
-module.exports.index=async (req,res)=>{
-   let allListings=await Listing.find({});
-   res.render("listings/index.ejs",{allListings})
+module.exports.index = async (req, res) => {
+  let filter = {};
+
+  if (req.query.category && req.query.category !== "all") {
+    filter.category = req.query.category;
+  }
+
+  const allListings = await Listing.find(filter);
+  res.render("listings/index.ejs", { allListings });
 };
+
+
 
 module.exports.renderNewForm=(req,res)=>{
     res.render("listings/new.ejs");
@@ -55,13 +63,21 @@ module.exports.renderEditForm=async (req,res)=>{
 
 module.exports.updateListing=  async (req,res)=> {
     let {id}=req.params;
-    let listing=await Listing.findByIdAndUpdate(id,{...req.body.listing});
+    let listing=await Listing.findById(id);
+    listing.title = req.body.listing.title;
+  listing.description = req.body.listing.description;
+  listing.price = req.body.listing.price;
+  listing.country = req.body.listing.country;
+  listing.location = req.body.listing.location;
+  listing.category = req.body.listing.category;
     if(typeof req.file!== "undefined"){
-    let url=req.file.path;
-    let filename=req.file.filename;
-    listing.image={url,filename};
-    await listing.save();
+    listing.image = {
+      url: req.file.path,
+      filename: req.file.filename,
+    };
+    
     }
+    await listing.save();
     req.flash("success","Listing Updated Successfully!");
     res.redirect(`/listings/${id}`);
    // res.redirect(`/listings`);
