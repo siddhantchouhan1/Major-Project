@@ -288,6 +288,7 @@ const sampleListings = [
     coordinates: [0, 0],
   },
   },
+  
   {
     title: "Tropical Villa in Phuket",
     category: "rooms",
